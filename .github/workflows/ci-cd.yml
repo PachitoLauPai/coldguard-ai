@@ -1,0 +1,28 @@
+name: ColdGuard AI - CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias de prueba
+        run: pip install pytest openai paho-mqtt
+
+      - name: Ejecutar pruebas
+        run: pytest -q
+
+      - name: Validar Compose
+        run: docker compose config
+
+      - name: Construir imágenes
+        run: docker compose build

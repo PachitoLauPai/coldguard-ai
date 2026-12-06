@@ -1,0 +1,42 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: coldguard_mosquitto
+    restart: unless-stopped
+    ports:
+      - "1884:1883"
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  iot_simulator:
+    build: ./iot_simulator
+    container_name: coldguard_iot
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+
+  backend_ai:
+    build: ./backend_ai
+    container_name: coldguard_backend
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    volumes:
+      - coldguard_data:/data
+
+  frontend:
+    build: ./frontend
+    container_name: coldguard_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend_ai
+      - mosquitto
+    ports:
+      - "8501:8501"
+    volumes:
+      - coldguard_data:/data
+
+volumes:
+  coldguard_data:
