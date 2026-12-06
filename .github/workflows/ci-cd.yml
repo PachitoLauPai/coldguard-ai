@@ -19,6 +19,8 @@ jobs:
         run: pip install pytest openai paho-mqtt
 
       - name: Ejecutar pruebas
+        env:
+          PYTHONPATH: ${{ github.workspace }}
         run: pytest -q
 
       - name: Validar Compose
